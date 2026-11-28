@@ -70,4 +70,7 @@ export async function unlockVault(storage: Storage, password: string, onError: (
   const opened = await openEncrypted(encrypted, password);
   if (opened.kdf.iterations < 600_000) throw new Error("Los datos locales no cumplen el mínimo de derivación de clave.");
   return new VaultSession(storage, opened.key, opened.kdf, decode(opened.plain), onError);
+}export function resetVault(storage: Pick<Storage, "removeItem">) {
+  // Irreversible: removes encrypted workspace and any legacy plaintext copies; theme is non-confidential and kept.
+  storage.removeItem(DATA_KEY); storage.removeItem(SETTINGS_KEY); storage.removeItem(AUDIT_KEY);
 }

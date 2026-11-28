@@ -35,3 +35,10 @@ test("failed migration keeps original plaintext intact", async () => {
   const original = s.getItem(DATA_KEY); s.setItem = () => { throw new Error("Disk full"); };
   await assert.rejects(createVault(s, password, () => {})); assert.equal(s.getItem(DATA_KEY), original); assert.equal(s.getItem(SETTINGS_KEY), '{"organization":"Original"}');
 });
+import { resetVault as _resetVault } from "./data-vault";
+
+test("resetVault removes workspace, settings and audit but keeps theme", () => {
+  const m = new Map([["vertice-workspace-data", "x"], ["vertice-settings", "{}"], ["vertice-audit", "[]"], ["vertice-theme", "light"]]);
+  _resetVault({ removeItem: (k: string) => void m.delete(k) });
+  assert.deepEqual([...m.keys()], ["vertice-theme"]);
+});
